@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sum Magic — 5 Number Checker</title>
+    <style>
+        :root {
+            --bg-top: #121a43;
+            --bg-bottom: #09233c;
+            --bubble-1: rgba(97, 175, 255, 0.18);
+            --bubble-2: rgba(255, 197, 72, 0.16);
+            --bubble-3: rgba(106, 214, 203, 0.14);
+            --panel: rgba(255, 255, 255, 0.12);
+            --panel-border: rgba(255, 255, 255, 0.18);
+            --text: #eef7ff;
+            --muted: #cbd7f3;
+            --accent: #69d2ff;
+            --accent-2: #8d6bff;
+            --warning: #ffb86c;
+            --danger: #ff6b8a;
+            --shadow: 0 34px 70px rgba(0, 0, 0, 0.24);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            min-height: 100%;
+            font-family: "Inter", Arial, sans-serif;
+            background: radial-gradient(circle at top left, rgba(121, 158, 255, 0.18), transparent 18%),
+                        radial-gradient(circle at top right, rgba(255, 223, 128, 0.16), transparent 16%),
+                        radial-gradient(circle at bottom left, rgba(106, 214, 203, 0.12), transparent 14%),
+                        linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at 20% 10%, rgba(255, 255, 255, 0.18), transparent 14%),
+                        radial-gradient(circle at 85% 20%, rgba(255, 255, 255, 0.08), transparent 12%),
+                        radial-gradient(circle at 85% 80%, rgba(99, 197, 255, 0.14), transparent 15%);
+            opacity: 0.9;
+            pointer-events: none;
+            z-index: 0;
+            animation: drift 18s linear infinite;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(7, 15, 32, 0.7));
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        main {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 24px 60px;
+        }
+
+        .page-shell {
+            width: min(100%, 1060px);
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 36px;
+            align-items: center;
+        }
+
+        @media (max-width: 860px) {
+            .page-shell {
+                grid-template-columns: 1fr;
+                gap: 28px;
+            }
+        }
+
+        .hero-card,
+        .form-card {
+            position: relative;
+            overflow: hidden;
+            padding: 36px;
+            border-radius: 28px;
+            background: var(--panel);
+            border: 1px solid var(--panel-border);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(22px);
+            animation: fadeInUp 0.62s ease both;
+        }
+
+        .hero-card {
+            min-height: 420px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .hero-title {
+            font-size: clamp(2.2rem, 4vw, 3.4rem);
+            line-height: 1.02;
+            margin: 0 0 18px;
+            letter-spacing: -0.04em;
+        }
+
+        .hero-subtitle {
+            max-width: 560px;
+            margin: 0 0 24px;
+            font-size: 1rem;
+            line-height: 1.8;
+            color: var(--muted);
+        }
+
+        .hero-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.12);
+            color: var(--text);
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 24px;
+        }
+
+        .hero-chip::before {
+            content: "";
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, var(--accent), var(--accent-2));
+        }
+
+        .hero-list {
+            display: grid;
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .hero-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            color: var(--muted);
+            font-size: 0.98rem;
+            line-height: 1.7;
+        }
+
+        .hero-item::before {
+            content: "\2022";
+            color: var(--accent);
+            font-size: 1.4rem;
+            line-height: 1;
+        }
+
+        .glow-ring {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(30px);
+            opacity: 0.75;
+        }
+
+        .ring-1 {
+            width: 180px;
+            height: 180px;
+            top: -32px;
+            right: -40px;
+            background: rgba(105, 210, 255, 0.18);
+        }
+
+        .ring-2 {
+            width: 220px;
+            height: 220px;
+            bottom: -64px;
+            left: -56px;
+            background: rgba(141, 107, 255, 0.14);
+        }
+
+        .ring-3 {
+            width: 120px;
+            height: 120px;
+            top: 44px;
+            left: -44px;
+            background: rgba(255, 196, 114, 0.16);
+        }
+
+        .form-card {
+            padding: 32px;
+        }
+
+        .form-card h2 {
+            margin: 0 0 14px;
+            font-size: clamp(1.6rem, 3vw, 2.2rem);
+            letter-spacing: -0.04em;
+        }
+
+        .form-card p {
+            margin: 0 0 24px;
+            color: var(--muted);
+            line-height: 1.75;
+        }
+
+        .field-grid {
+            display: grid;
+            gap: 14px;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            min-height: 54px;
+            padding: 16px 18px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text);
+            font-size: 1rem;
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        input[type="number"]::placeholder {
+            color: rgba(236, 244, 255, 0.6);
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(105, 210, 255, 0.12);
+            transform: translateY(-1px);
+        }
+
+        .error {
+            color: #ff7c89;
+            font-size: 0.95rem;
+            min-height: 22px;
+            margin-top: 6px;
+            opacity: 0.95;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            align-items: center;
+            margin-top: 24px;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 16px;
+            padding: 14px 24px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            color: #061124;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            box-shadow: 0 20px 40px rgba(36, 81, 144, 0.18);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 24px 48px rgba(36, 81, 144, 0.22);
+        }
+
+        .result-box {
+            margin-top: 18px;
+            padding: 18px 20px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: var(--text);
+            min-height: 58px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.05rem;
+            letter-spacing: 0.01em;
+            opacity: 0.93;
+            transition: transform 0.2s ease, opacity 0.2s ease;
+        }
+
+        .result-box.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .hint-banner {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 16px;
+            padding: 12px 16px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: var(--text);
+            font-size: 0.95rem;
+        }
+
+        .hint-banner span {
+            display: inline-flex;
+            width: 10px;
+            height: 10px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, var(--accent), var(--accent-2));
+        }
+
+        .tooltip {
+            color: var(--muted);
+            margin-top: 20px;
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+
+        @keyframes drift {
+            0% { transform: translate(0, 0); }
+            50% { transform: translate(15px, -18px); }
+            100% { transform: translate(0, 0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <div class="page-shell">
+            <section class="hero-card">
+                <span class="hero-chip">Welcome to Sum Magic</span>
+                <h1 class="hero-title">Calculate 5 numbers with style.</h1>
+                <p class="hero-subtitle">A modern, animated page experience to enter numbers, see the sum, and get instant validation if the total exceeds 100.</p>
+                <div class="hero-list">
+                    <div class="hero-item">Live number inputs with smooth focus states.</div>
+                    <div class="hero-item">Reset automatically if the sum is above 100.</div>
+                    <div class="hero-item">Designed with motion, color and polished glass styling.</div>
+                </div>
+                <div class="glow-ring ring-1"></div>
+                <div class="glow-ring ring-2"></div>
+                <div class="glow-ring ring-3"></div>
+            </section>
+
+            <section class="form-card">
+                <h2>Try it now</h2>
+                <p>Enter each number, then click Add to see the result. The app will clear inputs if the sum is more than 100.</p>
+
+                <div class="field-grid">
+                    <input type="number" id="n1" placeholder="Enter First Number" />
+                    <input type="number" id="n2" placeholder="Enter Second Number" />
+                    <input type="number" id="n3" placeholder="Enter Third Number" />
+                    <input type="number" id="n4" placeholder="Enter Fourth Number" />
+                    <input type="number" id="n5" placeholder="Enter Fifth Number" />
+                </div>
+
+                <div class="error" id="msg"></div>
+                <div class="actions">
+                    <button class="btn" onclick="addNumbers()">Calculate Sum</button>
+                </div>
+
+                <div class="result-box" id="result">Result will appear here.</div>
+
+                <div class="hint-banner">
+                    <span></span>
+                    Use Enter to jump between fields and submit from the last input.
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        const inputs = [
+            document.getElementById('n1'),
+            document.getElementById('n2'),
+            document.getElementById('n3'),
+            document.getElementById('n4'),
+            document.getElementById('n5')
+        ];
+        const msgEl = document.getElementById('msg');
+        const resultEl = document.getElementById('result');
+
+        inputs.forEach((input, index) => {
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (!input.value.trim()) {
+                        msgEl.textContent = 'Please enter a value.';
+                        input.focus();
+                        return;
+                    }
+                    msgEl.textContent = '';
+                    if (index < inputs.length - 1) {
+                        inputs[index + 1].focus();
+                    } else {
+                        addNumbers();
+                    }
+                }
+            });
+        });
+
+        function addNumbers() {
+            const values = inputs.map((input) => input.value.trim());
+            if (values.some((value) => value === '')) {
+                msgEl.textContent = 'All fields are required.';
+                resultEl.textContent = 'Result will appear here.';
+                resultEl.classList.remove('show');
+                return;
+            }
+
+            const sum = values.reduce((acc, value) => acc + Number(value), 0);
+            if (sum > 100) {
+                msgEl.textContent = '';
+                alert('Sum is greater than 100 → Resetting to 0');
+                inputs.forEach((input) => { input.value = 0; });
+                resultEl.textContent = 'Sum exceeded 100. Inputs reset.';
+                resultEl.classList.add('show');
+                return;
+            }
+
+            msgEl.textContent = '';
+            resultEl.textContent = `Result = ${sum}`;
+            resultEl.classList.add('show');
+        }
+    </script>
+</body>
+</html>
